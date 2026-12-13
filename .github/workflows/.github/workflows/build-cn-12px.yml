@@ -1,0 +1,54 @@
+name: Build EdgeTX Pocket CN 12px
+
+# 修复版：直接从 EdgeTX 官方仓库取源码，补丁内嵌，不依赖你 fork 里的 commit 或 patch 文件。
+# 用法：把本文件放到任意仓库的 .github/workflows/build-cn-12px.yml，提交后到 Actions 手动运行。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 关键：repository 明确指向官方仓库，绕开 fork 里没有该 commit 的失败。
+      - name: Checkout EdgeTX source at firmware commit
+        uses: actions/checkout@v4
+        with:
+          repository: EdgeTX/edgetx
+          ref: f30c82bbc57498d9ac9342a36c6d1d32f8d633fb
+          submodules: recursive
+          path: edgetx
+
+      - name: Apply 12px font patch (embedded)
+        run: |
+          cd edgetx
+          echo 'LS0tIGEvcmFkaW8vc3JjL2d1aS9jb21tb24vc3RkbGNkL2xjZF9jb21tb24uY3BwCisrKyBiL3JhZGlvL3NyYy9ndWkvY29tbW9uL3N0ZGxjZC9sY2RfY29tbW9uLmNwcApAQCAtMjM2LDEwICsyMzYsMTIgQEAKIHN0YXRpYyB1aW50OF90IGV4dGVybmFsQ25TdHJpa2UoTGNkRmxhZ3MgZmxhZ3MpCiB7CiAgIHN3aXRjaCAoRk9OVFNJWkUoZmxhZ3MpKSB7Ci0gICAgY2FzZSAwOgotICAgIGNhc2UgTUlEU0laRTogcmV0dXJuIDEwOwotICAgIGNhc2UgREJMU0laRTogcmV0dXJuIDEyOwotICAgIGNhc2UgWFhMU0laRTogcmV0dXJuIDE2OworICAgIC8vIFBBVENIIChDTiBmb250IGVubGFyZ2UpOiBtYWtlIHRoZSBkZWZhdWx0IG1lbnUgdGV4dCB1c2UgdGhlIDEycHgKKyAgICAvLyBleHRlcm5hbCBzdHJpa2UgaW5zdGVhZCBvZiB0aGUgZW1iZWRkZWQgMTBweCBnbHlwaHMuCisgICAgY2FzZSAwOiAgICAgICAgICByZXR1cm4gMTI7CisgICAgY2FzZSBNSURTSVpFOiAgICByZXR1cm4gMTI7CisgICAgY2FzZSBEQkxTSVpFOiAgICByZXR1cm4gMTI7CisgICAgY2FzZSBYWExTSVpFOiAgICByZXR1cm4gMTY7CiAgICAgY2FzZSBUSU5TSVpFOgogICAgIGNhc2UgU01MU0laRToKICAgICBkZWZhdWx0OiByZXR1cm4gMDsKQEAgLTQ1OCw5ICs0NjAsMjQgQEAKICAgICByZXR1cm47CiAgIH0KICAgY29uc3QgdWludDE2X3QgZ2x5cGggPSBmaW5kQ25HbHlwaChmb250LCBjb2RlcG9pbnQpOwotICAvLyBFbWJlZGRlZCBkYXRhIGlzIGF1dGhvcml0YXRpdmUuIEV4dGVybmFsIHN0b3JhZ2UgaXMgY29uc3VsdGVkIG9ubHkgZm9yIGEKLSAgLy8gbWlzc2luZyBVbmlmaWVkIENKSyBnbHlwaCBhdCBvbmUgb2YgdGhlIHRocmVlIHN1cHBvcnRlZCBmaXhlZCBzaXplcy4KICAgY29uc3QgdWludDhfdCBzdHJpa2UgPSBleHRlcm5hbENuU3RyaWtlKGZsYWdzKTsKKyAgLy8gUEFUQ0ggKENOIGZvbnQgZW5sYXJnZSk6IGZvciBDSksgaW4gdGhlIGRlZmF1bHQgbWVudSBzaXplLCBwcmVmZXIgdGhlCisgIC8vIGVubGFyZ2VkIGV4dGVybmFsIHN0cmlrZSAoMTJweCkgb3ZlciB0aGUgZW1iZWRkZWQgMTBweCBnbHlwaHMuIEZhbGwgYmFjaworICAvLyB0byBlbWJlZGRlZCBkYXRhIGlmIHRoZSBTRC1jYXJkIGZvbnQgaXMgYWJzZW50IG9yIHRoZSBnbHlwaCBpcyBtaXNzaW5nLgorICBpZiAoc3RyaWtlID09IDEyICYmIGNvZGVwb2ludCA+PSAweDRFMDAgJiYgY29kZXBvaW50IDw9IDB4OUZGRikgeworICAgIHVpbnQ4X3QgZXh0ZXJuYWxbMzJdOworICAgIGlmIChleHRlcm5hbEZvbnRSZWFkR2x5cGgoc3RyaWtlLCBjb2RlcG9pbnQsIGV4dGVybmFsKSkgeworICAgICAgY29uc3QgQ25QYXR0ZXJuIGV4dGVybmFsRm9udCA9IHsKKyAgICAgICAgZXh0ZXJuYWwsIG51bGxwdHIsIG51bGxwdHIsIDEsIHN0cmlrZSwgc3RyaWtlLAorICAgICAgICBzdGF0aWNfY2FzdDx1aW50OF90PihzdHJpa2UgKiAyKQorICAgICAgfTsKKyAgICAgIGxjZFB1dFJhd0NuUGF0dGVybih4LCB5ICsgZXh0ZXJuYWxDblRvcE9mZnNldChzdHJpa2UpLCBleHRlcm5hbEZvbnQsCisgICAgICAgICAgICAgICAgICAgICAgICAgZXh0ZXJuYWwsIHN0cmlrZSwgZmxhZ3MpOworICAgICAgcmV0dXJuOworICAgIH0KKyAgfQorICAvLyBPcmlnaW5hbCBmYWxsYmFjazogZW1iZWRkZWQgZGF0YSBhdXRob3JpdGF0aXZlOyBleHRlcm5hbCBvbmx5IGZvciBhCisgIC8vIG1pc3NpbmcgVW5pZmllZCBDSksgZ2x5cGggYXQgb25lIG9mIHRoZSBzdXBwb3J0ZWQgZml4ZWQgc2l6ZXMuCiAgIGlmIChnbHlwaCA9PSAwICYmIHN0cmlrZSAhPSAwICYmIGNvZGVwb2ludCA+PSAweDRFMDAgJiYgY29kZXBvaW50IDw9IDB4OUZGRikgewogICAgIHVpbnQ4X3QgZXh0ZXJuYWxbMzJdOwogICAgIGlmIChleHRlcm5hbEZvbnRSZWFkR2x5cGgoc3RyaWtlLCBjb2RlcG9pbnQsIGV4dGVybmFsKSkgewoKLS0tIGEvcmFkaW8vc3JjL2d1aS9jb21tb24vc3RkbGNkL2xjZF9jb21tb24uaAorKysgYi9yYWRpby9zcmMvZ3VpL2NvbW1vbi9zdGRsY2QvbGNkX2NvbW1vbi5oCkBAIC0yNyw3ICsyNywxMCBAQAogI2RlZmluZSBGVyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgNgogI2RlZmluZSBGV05VTSAgICAgICAgICAgICAgICAgICAgICAgICAgNQogI2lmIGRlZmluZWQoRURHRVRYX0NOX1NURExDRCkKLSAgI2RlZmluZSBGSCAgICAgICAgICAgICAgICAgICAgICAgICAgIDEwCisgIC8vIFBBVENIIChDTiBmb250IGVubGFyZ2UpOiAxMCAtPiAxMiB0byBtYXRjaCB0aGUgZW5sYXJnZWQgMTJweCBnbHlwaHMuCisgIC8vIExDRF9MSU5FUyAvIE5VTV9CT0RZX0xJTkVTIC8gTUVOVV9IRUFERVJfSEVJR0hUIGFyZSBkZXJpdmVkIGZyb20gRkgsCisgIC8vIHNvIG1lbnUgcGFnaW5hdGlvbiBhbmQgcm93IHBpdGNoIGZvbGxvdyBhdXRvbWF0aWNhbGx5ICg2IC0+IDUgcm93cykuCisgICNkZWZpbmUgRkggICAgICAgICAgICAgICAgICAgICAgICAgICAxMgogI2Vsc2UKICAgI2RlZmluZSBGSCAgICAgICAgICAgICAgICAgICAgICAgICAgIDgKICNlbmRpZgo=' | base64 -d > /tmp/cn12.patch
+          git apply -v /tmp/cn12.patch
+          echo "--- patched files ---"
+          git diff --stat
+
+      - name: Build firmware in EdgeTX dev container
+        run: |
+          docker run --rm -v "$PWD/edgetx":/src -w /src ghcr.io/edgetx/edgetx-dev:latest bash -lc '
+            set -e
+            cmake --fresh -S . -B build-output -Wno-dev \
+              -DPCB=X7 -DPCBREV=POCKET -DTRANSLATIONS=CN \
+              -DCMAKE_BUILD_TYPE=Release
+            cmake --build build-output --target arm-none-eabi-configure
+            cmake --build build-output --target firmware --parallel
+          '
+
+      - name: Locate and rename firmware
+        run: |
+          FW=$(find edgetx/build-output -type f -name firmware.bin | head -1)
+          echo "firmware at: $FW"
+          test -n "$FW" || { echo "firmware.bin NOT FOUND"; find edgetx/build-output -name "*.bin" | head -20; exit 1; }
+          cp "$FW" edgetx-pocket-cn-12px.bin
+          ls -la edgetx-pocket-cn-12px.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: edgetx-pocket-cn-12px
+          path: edgetx-pocket-cn-12px.bin
+          if-no-files-found: error
