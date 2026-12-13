@@ -1,0 +1,51 @@
+name: Build EdgeTX Pocket CN 12px
+
+# 放到 fork 仓库的 .github/workflows/build-cn-12px.yml
+# 提交后到 Actions 标签手动运行，完成后在 Artifacts 下载 firmware.bin
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 在宿主机 checkout（带 submodules），再用容器编译，避免容器里 Node 版本问题
+      - name: Checkout source at the exact firmware commit
+        uses: actions/checkout@v4
+        with:
+          ref: f30c82bbc57498d9ac9342a36c6d1d32f8d633fb
+          submodules: recursive
+          path: edgetx
+
+      - name: Show workspace
+        run: ls -la && echo "---" && ls edgetx | head
+
+      - name: Apply 12px font patch
+        run: |
+          cd edgetx
+          git apply ../cn-12px.patch
+
+      - name: Build firmware in EdgeTX dev container
+        run: |
+          docker run --rm -v "$PWD/edgetx":/src -w /src ghcr.io/edgetx/edgetx-dev:latest bash -lc '
+            set -e
+            cmake --fresh -S . -B build-output -Wno-dev \
+              -DPCB=X7 -DPCBREV=POCKET -DTRANSLATIONS=CN \
+              -DCMAKE_BUILD_TYPE=Release
+            cmake --build build-output --target arm-none-eabi-configure
+            cmake --build build-output --target firmware --parallel
+          '
+
+      - name: Rename firmware
+        run: |
+          cp edgetx/build-output/arm-none-eabi/firmware.bin \
+             edgetx-pocket-cn-12px.bin
+          ls -la edgetx-pocket-cn-12px.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: edgetx-pocket-cn-12px
+          path: edgetx-pocket-cn-12px.bin
+          if-no-files-found: error
